@@ -100,15 +100,16 @@
         }
 
         /* ---- HAZİNE AÇILDI ---- */
-        .opened #ocean::before { opacity: 1; }
-        .opened .ui-panel { top: 9%; }
+        .scene #ocean::before { opacity: 1; }
+        .scene .ui-panel { top: 9%; }
         .opened .progress-bar { display: none; }
-        .opened #title { font-size: clamp(2rem, 7vw, 3.6rem); color: #ffe07a; }
-        .opened #timer-label { font-size: clamp(1rem, 3.5vw, 1.3rem); }
+        .scene #title { font-size: clamp(2rem, 7vw, 3.6rem); color: #ffe07a; }
+        .scene #timer-label { font-size: clamp(1rem, 3.5vw, 1.3rem); }
+        #timer-label b { display: block; margin-top: 6px; font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1.1; color: #fff; }
         .opened #unlock-btn { display: inline-block; }
-        .opened #chest { right: 50%; bottom: 14%; transform: translateX(50%); width: min(68vw, 52vh, 420px); }
-        .opened #seahorse { left: max(4%, calc(50% - 360px)); bottom: 34%; }
-        .opened #glow { animation: glowPulse 3.5s infinite ease-in-out; }
+        .scene #chest { right: 50%; bottom: 14%; transform: translateX(50%); width: min(68vw, 52vh, 420px); }
+        .scene #seahorse { left: max(4%, calc(50% - 360px)); bottom: 34%; }
+        .scene #glow { animation: glowPulse 3.5s infinite ease-in-out; }
 
         @keyframes floatAnim {
             0%, 100% { transform: translateY(0) scaleX(-1); }
@@ -141,7 +142,7 @@
         }
     </style>
 </head>
-<body>
+<body class="scene">
 
 <div id="ocean">
     <div class="ui-panel">
@@ -196,9 +197,11 @@
     function openTreasure() {
         opened = true;
         document.body.classList.add('opened');
-        $('seahorse').style.left = '';
         $('title').innerText = 'Hazine Keşfedildi!';
         $('timer-label').innerText = 'Yolculuk sona erdi. Hatıralar seni bekliyor.';
+    }
+
+    function addSparks() {
         for (let i = 0; i < 18; i++) {
             const s = document.createElement('span');
             const size = 4 + Math.random() * 8;
@@ -215,13 +218,12 @@
 
         const percent = Math.min(100, Math.max(0, (now() - START_DATE) / (endDate - START_DATE) * 100));
         $('progress-fill').style.width = percent + '%';
-        $('seahorse').style.left = (percent * 0.78) + '%';
 
         const sec = Math.ceil(left / 1000);
         const days = Math.floor(sec / 86400);
         const hms = [Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60]
             .map(n => String(n).padStart(2, '0')).join(':');
-        $('timer-label').innerText = 'Hazineye kavuşmaya ' + (days ? days + ' gün ' : '') + hms + ' kaldı.';
+        $('timer-label').innerHTML = 'Hazineye kalan süre <b>' + (days ? days + ' gün ' : '') + hms + '</b>';
     }
 
     if (DRIVE_LINK) {
@@ -233,6 +235,7 @@
         });
     }
 
+    addSparks();
     (async () => {
         await syncClock();
         // Önizleme yalnızca kendi bilgisayarında çalışır, yayındaki sitede etkisizdir:
